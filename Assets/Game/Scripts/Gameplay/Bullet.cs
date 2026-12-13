@@ -1,17 +1,13 @@
-using System.Collections;
-using System.Collections.Generic;
 using Game.Scripts.Gameplay.Views;
 using UnityEngine;
 
-public class Bullet 
+namespace Game.Scripts.Gameplay
 {
-    private BulletView _bulletView;
-
-    public Bullet(BulletView bulletView)
+    public class Bullet
     {
-        _bulletView = bulletView;
-        _bulletView.Rigidbody.AddForce(_bulletView.transform.forward * _bulletView.Speed, ForceMode.Impulse);
+        public Bullet(BulletView bulletView)
+        {
+            Object.Destroy(bulletView.gameObject, bulletView.LifeTime);
+        }
     }
-    
-    
 }

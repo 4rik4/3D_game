@@ -6,10 +6,9 @@ namespace Game.Scripts.Gameplay
 {
     public class TurretShooter : ITickable
     {
-        private CharacterView _characterView;
         private TurretView _turretView;
-        private bool _inTrigger = false;
         private Transform _target = null;
+        private float _cooldownTime = 0f;
         
         public TurretShooter(TurretView turretView)
         {
@@ -21,28 +20,42 @@ namespace Game.Scripts.Gameplay
 
         private void Exited(Collider obj)
         {
-            _target = null;
+            if (_target != null && obj.transform == _target)
+            {
+                 _target = null;
+            }
         }
 
         private void Triggered(Collider obj)
         {
-            if (obj.TryGetComponent(out _characterView))
-            {
-                _inTrigger = true;
-                _target = obj.transform;
-            }
+            
+            if (obj.TryGetComponent(out CharacterView character))
+                _target = character.transform;
         }
 
         public void Tick()
         {
-            if (!_inTrigger) return;
-            _turretView.transform.rotation = Quaternion.LookRotation(_target.position - _turretView.transform.position);
+            if (_cooldownTime > 0f)
+                _cooldownTime -= Time.deltaTime;
             
+            if (_target == null) return;
+            _turretView.transform.forward = Vector3.Lerp(
+                _turretView.transform.forward,
+                _target.position - _turretView.transform.position,
+                _turretView.RoationSpeed * Time.deltaTime);
+            
+            if (_cooldownTime <= 0f)
+            {
+                OnShoot();
+                _cooldownTime = _turretView.CooldownTime;
+            }
         }
 
         private void OnShoot()
         {
-            
+            Vector3 spawnPos = _turretView.transform.position + _turretView.transform.forward;
+            BulletView bullet = Object.Instantiate(_turretView.Bullet, spawnPos, _turretView.transform.rotation);
+            bullet.Rigidbody.AddForce(bullet.transform.forward * _turretView.ShootForce, ForceMode.Impulse);
         }
     }
 }

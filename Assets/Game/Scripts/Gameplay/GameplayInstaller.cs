@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Game.Scripts.Gameplay;
 using Game.Scripts.Gameplay.Views;
 using UnityEngine;
 using Zenject;
@@ -20,6 +21,21 @@ public class GameplayInstaller : MonoInstaller<GameplayInstaller>
         BindTriggerView();
         BindBoxDeliveryService();
         BindGlassWallService();
+        BindTurretView();
+        BindTurretShooter();
+       
+    }
+
+    private void BindTurretShooter()
+    {
+        Container.BindInterfacesAndSelfTo<TurretShooter>().AsSingle();
+    }
+
+    private void BindTurretView()
+    {
+        Container.Bind<TurretView>()
+                 .FromComponentInHierarchy()
+                 .AsSingle();
     }
 
     private void BindCharacterView()
